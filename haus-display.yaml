@@ -440,10 +440,10 @@ display:
         } else {
           it.print(X0, y + 31, id(f_big), TextAlign::BASELINE_LEFT, "–");
         }
-        const bool has_rest = valid(id(fc_rest_1)) || valid(id(fc_rest_2));
-        const float rest = (valid(id(fc_rest_1)) ? id(fc_rest_1).state : 0) + (valid(id(fc_rest_2)) ? id(fc_rest_2).state : 0);
-        const bool has_tom = valid(id(fc_tom_1)) || valid(id(fc_tom_2));
-        const float tom = (valid(id(fc_tom_1)) ? id(fc_tom_1).state : 0) + (valid(id(fc_tom_2)) ? id(fc_tom_2).state : 0);
+        const bool has_rest = valid(id(fc_rest));
+        const float rest = has_rest ? id(fc_rest).state : 0;
+        const bool has_tom = valid(id(fc_tom));
+        const float tom = has_tom ? id(fc_tom).state : 0;
         const bool night = has_rest && rest < 0.05f;
         if (has_today)
           it.print(160, y + 6, id(f_11), TextAlign::TOP_LEFT, ("heute " + hd::fmt1(today) + " kWh erzeugt").c_str());
@@ -593,9 +593,9 @@ script:
           }
           const long wm_fin = id(wm_finish_rel).has_state() ? (long) (hd::fnv(id(wm_finish_rel).state) % 100000) : -1;
           char b[220];
-          snprintf(b, sizeof(b), "%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld",
-                   r(id(pv_power), 100), r(id(pv_today), 0.1f), r(id(fc_rest_1), 0.1f), r(id(fc_rest_2), 0.1f),
-                   r(id(fc_tom_1), 0.1f), r(id(fc_tom_2), 0.1f), r(id(car_soc), 1), r(id(car_range), 10),
+          snprintf(b, sizeof(b), "%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld",
+                   r(id(pv_power), 100), r(id(pv_today), 0.1f), r(id(fc_rest), 0.1f),
+                   r(id(fc_tom), 0.1f), r(id(car_soc), 1), r(id(car_range), 10),
                    r(id(car_limit), 1), r(id(car_charge_power), 0.1f), r(id(wm_progress), 5), wm_min, wm_fin,
                    (long) (now.is_valid() ? now.day_of_year : 0));
           // schnelle Zustände (normalerweise per Trigger), hier als Sicherheitsnetz mit drin
@@ -702,10 +702,8 @@ sensor:
   # "Langsame" Werte: lösen keinen sofortigen Refresh aus (siehe interval)
   - {platform: homeassistant, id: pv_power,  entity_id: sensor.solaredge_ac_power, internal: true}
   - {platform: homeassistant, id: pv_today,  entity_id: sensor.solaredge_pv_dc_ertrag_heute, internal: true}
-  - {platform: homeassistant, id: fc_rest_1, entity_id: sensor.energy_production_today_remaining, internal: true}
-  - {platform: homeassistant, id: fc_rest_2, entity_id: sensor.energy_production_today_remaining_2, internal: true}
-  - {platform: homeassistant, id: fc_tom_1,  entity_id: sensor.energy_production_tomorrow, internal: true}
-  - {platform: homeassistant, id: fc_tom_2,  entity_id: sensor.energy_production_tomorrow_2, internal: true}
+  - {platform: homeassistant, id: fc_rest, entity_id: sensor.solar_forecast_ml_resttag, internal: true}
+  - {platform: homeassistant, id: fc_tom,  entity_id: sensor.solar_forecast_ml_prognose_morgen, internal: true}
   - {platform: homeassistant, id: car_soc,   entity_id: sensor.skoda_enyaq_batteriestand, internal: true}
   - {platform: homeassistant, id: car_range, entity_id: sensor.skoda_enyaq_reichweite, internal: true}
   - {platform: homeassistant, id: car_limit, entity_id: sensor.skoda_enyaq_ladegrenze_in_prozent, internal: true}
