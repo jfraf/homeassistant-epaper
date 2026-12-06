@@ -317,7 +317,7 @@ function drawPV(s, y0) {
   const p = s.pv, night = p.rest < 0.05;
   // Hausbatterie: stehendes Symbol unter dem PV-Icon, 5 Stufen über den nutzbaren Bereich 11–100 %
   let h = hline(y0) + rail(y0, 'solar-power-variant');
-  if (p.bat != null) h += rail(y0 + 23, batIcon(p.bat));
+  if (p.bat != null) h += rail(y0 + 26, batIcon(p.bat));
   const [num, unit] = p.now < 1 ? [String(Math.round(p.now * 1000)), 'W'] : [fmt(p.now), 'kW'];
   h += tx(X0, y0 + 31, `${num}<span style="font-size:16px; margin-left:4px">${unit}</span>`, { size: 28, bold: true, align: 'BaseL' });
   h += tx(160, y0 + 6, `heute ${fmt(p.today)} kWh erzeugt`, { size: 11 });
