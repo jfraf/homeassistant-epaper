@@ -90,7 +90,7 @@
       Garage: <code>cover.garage_garagentor_tor</code><br>
       Auto: <code>binary_sensor.skoda_enyaq_turen_offen</code>, <code>…_fenster</code>, <code>…_kofferraum</code>, <code>…_motorhaube</code><br>
       Laden: <code>sensor.skoda_enyaq_batteriestand</code>, <code>…_reichweite</code>, <code>…_ladegrenze_in_prozent</code>, <code>…_ladekabel</code>, <code>…_ladestatus</code>, <code>…_ladeleistung</code>, <code>sensor.openwb_lademodus</code><br>
-      PV: <code>sensor.solaredge_ac_power</code>, <code>sensor.solaredge_pv_dc_ertrag_heute</code>, Forecast.Solar (2 Dachflächen, summiert)<br>
+      PV: <code>sensor.lilygo_venus_marstek_battery_state_of_charge</code> (Hausbatterie), <code>sensor.solaredge_ac_power</code>, <code>sensor.solaredge_pv_dc_ertrag_heute</code>, Forecast.Solar (2 Dachflächen, summiert)<br>
       Hausbatterie (Symbol unter dem PV-Icon, nutzbarer Bereich 11–100 %):
       <i class="mdi mdi-battery-outline"></i> 11–15 % ·
       <i class="mdi mdi-battery-20"></i> 16–37 % ·
@@ -295,7 +295,7 @@ function drawTop(s, y0) {
 // ---------- Auto (52 px inkl. Trennlinie) ----------
 function drawAuto(s, y0) {
   const e = s.ev;
-  let h = hline(y0) + rail(y0 - 1, 'car-side') + rail(y0 + 21, 'power-plug');
+  let h = hline(y0) + rail(y0 - 1, 'car-side') + (s.ev.plugged ? rail(y0 + 21, 'power-plug') : '');
   h += tx(X0, y0 + 31, `${e.soc}<span style="font-size:16px; margin-left:3px">%</span><span style="font-size:11px; font-weight:400; margin-left:8px">${e.range} km</span>`, { size: 28, bold: true, align: 'BaseL' });
   if (!e.plugged) {
     h += tx(160, y0 + 20, 'power-plug-off-outline', { size: 22, align: 'CL', icon: true });
@@ -316,8 +316,8 @@ const batIcon = soc => BAT_LEVELS.find(([max]) => soc <= max)[1];
 function drawPV(s, y0) {
   const p = s.pv, night = p.rest < 0.05;
   // Hausbatterie: stehendes Symbol unter dem PV-Icon, 5 Stufen über den nutzbaren Bereich 11–100 %
-  let h = hline(y0) + rail(y0 - 1, 'solar-power-variant');
-  if (p.bat != null) h += rail(y0 + 21, batIcon(p.bat));
+  let h = hline(y0) + rail(y0, 'solar-power-variant');
+  if (p.bat != null) h += rail(y0 + 23, batIcon(p.bat));
   const [num, unit] = p.now < 1 ? [String(Math.round(p.now * 1000)), 'W'] : [fmt(p.now), 'kW'];
   h += tx(X0, y0 + 31, `${num}<span style="font-size:16px; margin-left:4px">${unit}</span>`, { size: 28, bold: true, align: 'BaseL' });
   h += tx(160, y0 + 6, `heute ${fmt(p.today)} kWh erzeugt`, { size: 11 });

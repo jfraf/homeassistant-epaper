@@ -389,7 +389,8 @@ display:
       // ======================= Auto (52 px) =======================
       it.horizontal_line(4, y, W - 8);
       rail(y - 1, "\U000F07AB");   // car-side
-      rail(y + 21, "\U000F06A5");  // power-plug (Stifte nach oben), darunter
+      // Stecker (Stifte nach oben) darunter, nur wenn das Auto angesteckt ist
+      if (id(car_plug).has_state() && id(car_plug).state) rail(y + 21, "\U000F06A5");
       {
         if (valid(id(car_soc))) {
           char b[8]; snprintf(b, sizeof(b), "%.0f", id(car_soc).state);
@@ -428,6 +429,11 @@ display:
       // ======================= PV (52 px) =======================
       it.horizontal_line(4, y, W - 8);
       rail(y, "\U000F1A73");  // solar-power-variant
+      // Hausbatterie: stehendes Symbol in 5 Stufen; Abstand zur unteren Linie wie beim PV-Icon zur oberen
+      if (valid(id(bat_soc))) {
+        static const char *const BAT[] = {"\U000F008E", "\U000F007B", "\U000F007E", "\U000F0081", "\U000F0079"};
+        rail(y + 23, BAT[hd::bat_level(id(bat_soc).state)]);
+      }
       {
         const bool has_today = valid(id(pv_today));
         const float today = has_today ? id(pv_today).state : 0;
@@ -593,10 +599,11 @@ script:
           }
           const long wm_fin = id(wm_finish_rel).has_state() ? (long) (hd::fnv(id(wm_finish_rel).state) % 100000) : -1;
           char b[220];
-          snprintf(b, sizeof(b), "%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld",
+          const long bat = (id(bat_soc).has_state() && !std::isnan(id(bat_soc).state)) ? hd::bat_level(id(bat_soc).state) : -1;
+          snprintf(b, sizeof(b), "%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld|%ld",
                    r(id(pv_power), 100), r(id(pv_today), 0.1f), r(id(fc_rest), 0.1f),
                    r(id(fc_tom), 0.1f), r(id(car_soc), 1), r(id(car_range), 10),
-                   r(id(car_limit), 1), r(id(car_charge_power), 0.1f), r(id(wm_progress), 5), wm_min, wm_fin,
+                   r(id(car_limit), 1), r(id(car_charge_power), 0.1f), r(id(wm_progress), 5), wm_min, wm_fin, bat,
                    (long) (now.is_valid() ? now.day_of_year : 0));
           // schnelle Zustände (normalerweise per Trigger), hier als Sicherheitsnetz mit drin
           std::string f = id(ha_status).state ? "C" : "D";
@@ -652,6 +659,11 @@ font:
       - "\U000F07AB" # car-side
       - "\U000F06A5" # power-plug
       - "\U000F1A73" # solar-power-variant
+      - "\U000F008E" # battery-outline
+      - "\U000F007B" # battery-20
+      - "\U000F007E" # battery-50
+      - "\U000F0081" # battery-80
+      - "\U000F0079" # battery
       - "\U000F0E18" # calendar-month-outline
   - file: *mdi
     id: f_icon_c
@@ -702,6 +714,7 @@ sensor:
   # "Langsame" Werte: lösen keinen sofortigen Refresh aus (siehe interval)
   - {platform: homeassistant, id: pv_power,  entity_id: sensor.solaredge_ac_power, internal: true}
   - {platform: homeassistant, id: pv_today,  entity_id: sensor.solaredge_pv_dc_ertrag_heute, internal: true}
+  - {platform: homeassistant, id: bat_soc, entity_id: sensor.lilygo_venus_marstek_battery_state_of_charge, internal: true}
   - {platform: homeassistant, id: fc_rest, entity_id: sensor.solar_forecast_ml_resttag, internal: true}
   - {platform: homeassistant, id: fc_tom,  entity_id: sensor.solar_forecast_ml_prognose_morgen, internal: true}
   - {platform: homeassistant, id: car_soc,   entity_id: sensor.skoda_enyaq_batteriestand, internal: true}

@@ -101,6 +101,9 @@ inline CalEvent parse_event(const std::string &line) {
   return e;
 }
 
+// Hausbatterie (nutzbar 11–100 %) -> Stufe 0..4 für das Batteriesymbol
+inline int bat_level(float soc) { return soc <= 15 ? 0 : soc <= 37 ? 1 : soc <= 59 ? 2 : soc <= 82 ? 3 : 4; }
+
 inline bool ha_missing(const std::string &s) { return s.empty() || s == "unavailable" || s == "unknown"; }
 
 }  // namespace hd
