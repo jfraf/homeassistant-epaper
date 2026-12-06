@@ -91,6 +91,12 @@
       Auto: <code>binary_sensor.skoda_enyaq_turen_offen</code>, <code>…_fenster</code>, <code>…_kofferraum</code>, <code>…_motorhaube</code><br>
       Laden: <code>sensor.skoda_enyaq_batteriestand</code>, <code>…_reichweite</code>, <code>…_ladegrenze_in_prozent</code>, <code>…_ladekabel</code>, <code>…_ladestatus</code>, <code>…_ladeleistung</code>, <code>sensor.openwb_lademodus</code><br>
       PV: <code>sensor.solaredge_ac_power</code>, <code>sensor.solaredge_pv_dc_ertrag_heute</code>, Forecast.Solar (2 Dachflächen, summiert)<br>
+      Hausbatterie (Symbol unter dem PV-Icon, nutzbarer Bereich 11–100 %):
+      <i class="mdi mdi-battery-outline"></i> 11–15 % ·
+      <i class="mdi mdi-battery-20"></i> 16–37 % ·
+      <i class="mdi mdi-battery-50"></i> 38–59 % ·
+      <i class="mdi mdi-battery-80"></i> 60–82 % ·
+      <i class="mdi mdi-battery"></i> 83–100 %<br>
       Waschmaschine (nur wenn <code>…_connected</code> an): Zustand, Programm, Fortschritt, Restlaufzeit<br>
       Termine: alle Kalender aus Home Assistant über den Template-Sensor <code>sensor.haus_display_termine</code> (siehe <code>homeassistant/haus_display_termine.yaml</code>)
     </div>
@@ -118,18 +124,18 @@ const SCENARIOS = [
     time: '18:04', date: 'Di 24.11.',
     openings: [], garage: 'zu', car: CLOSED, wm: null,
     ev: { soc: 48, range: 200, limit: 80, plugged: true, charging: false, power: 0, mode: 'Nur PV' },
-    pv: { now: 0, today: 6.5, rest: 0, tomorrow: 6.0 }, cal: CAL },
+    pv: { now: 0, today: 6.5, rest: 0, tomorrow: 6.0, bat: 48 }, cal: CAL },
   { id: 'day', label: 'Sonniger Tag, Wäsche läuft', note: 'Auto lädt mit PV-Überschuss, Waschmaschine mitten im Programm',
     time: '12:30', date: 'Di 24.11.',
     openings: [], garage: 'zu', car: CLOSED,
     wm: { op: 'Run', program: 'Eco 40-60', progress: 57, remaining: '1:12' },
     ev: { soc: 63, range: 262, limit: 80, plugged: true, charging: true, power: 3.7, mode: 'PV-Überschuss' },
-    pv: { now: 4.2, today: 5.8, rest: 3.6, tomorrow: 7.1 }, cal: CAL },
+    pv: { now: 4.2, today: 5.8, rest: 3.6, tomorrow: 7.1, bat: 100 }, cal: CAL },
   { id: 'garage', label: 'Nur Garage offen', note: 'Garage erscheint als Kachel im Block „Fenster & Türen“, sonst alles zu',
     time: '17:20', date: 'Di 24.11.',
     openings: [], garage: 'offen', car: CLOSED, wm: null,
     ev: { soc: 55, range: 228, limit: 80, plugged: false, charging: false, power: 0, mode: 'Nur PV' },
-    pv: { now: 0, today: 2.9, rest: 0, tomorrow: 4.4 }, cal: CAL },
+    pv: { now: 0, today: 2.9, rest: 0, tomorrow: 4.4, bat: 70 }, cal: CAL },
   { id: 'open', label: 'Einiges offen / unklar, Wäsche fertig', note: 'Fenster offen, Balkontür gekippt, ein Sensor nicht erreichbar, Garage auf, Autofenster offen (Auto aber verriegelt), Waschmaschine fertig',
     time: '15:10', date: 'Di 24.11.',
     openings: [
@@ -141,7 +147,7 @@ const SCENARIOS = [
     garage: 'offen', car: { doors: false, windows: true, trunk: false, hood: false, locked: true },
     wm: { op: 'Finished' },
     ev: { soc: 31, range: 128, limit: 80, plugged: false, charging: false, power: 0, mode: 'Nur PV' },
-    pv: { now: 0.8, today: 3.1, rest: 0.4, tomorrow: 2.2 }, cal: CAL },
+    pv: { now: 0.8, today: 3.1, rest: 0.4, tomorrow: 2.2, bat: 30 }, cal: CAL },
   { id: 'many', label: 'Viele Fenster offen, Startvorwahl', note: 'Engster Fall: Auto offen + Waschmaschine + 8 Fenster, Überlauf „+n weitere“',
     time: '08:15', date: 'Di 24.11.',
     openings: [
@@ -152,7 +158,7 @@ const SCENARIOS = [
     garage: 'zu', car: { doors: true, windows: false, trunk: true, hood: false, locked: false },
     wm: { op: 'DelayedStart', program: 'Baumwolle', finish: '3:45' },
     ev: { soc: 80, range: 330, limit: 80, plugged: true, charging: false, power: 0, mode: 'Standby' },
-    pv: { now: 1.1, today: 0.4, rest: 5.9, tomorrow: 6.3 }, cal: CAL },
+    pv: { now: 1.1, today: 0.4, rest: 5.9, tomorrow: 6.3, bat: 11 }, cal: CAL },
   { id: 'windows', label: 'Lüften, keine Waschmaschine', note: '8 Fenster offen, Garage und Auto zu: alle passen',
     time: '09:05', date: 'Di 24.11.',
     openings: [
@@ -162,13 +168,13 @@ const SCENARIOS = [
     ],
     garage: 'zu', car: CLOSED, wm: null,
     ev: { soc: 80, range: 330, limit: 80, plugged: true, charging: false, power: 0, mode: 'Standby' },
-    pv: { now: 0.3, today: 0.1, rest: 6.2, tomorrow: 6.3 }, cal: CAL.slice(1, 3) },
+    pv: { now: 0.3, today: 0.1, rest: 6.2, tomorrow: 6.3, bat: 20 }, cal: CAL.slice(1, 3) },
   { id: 'nocal', label: 'Keine Termine', note: 'Waschmaschine pausiert, Auto zu, aber entriegelt und nicht angesteckt, Kalender leer',
     time: '19:40', date: 'Di 24.11.',
     openings: [], garage: 'zu', car: { ...CLOSED, locked: false },
     wm: { op: 'Pause', program: 'Wolle' },
     ev: { soc: 55, range: 228, limit: 80, plugged: false, charging: false, power: 0, mode: 'Nur PV' },
-    pv: { now: 0, today: 2.9, rest: 0, tomorrow: 4.4 }, cal: [] },
+    pv: { now: 0, today: 2.9, rest: 0, tomorrow: 4.4, bat: 85 }, cal: [] },
   { id: 'offline', label: 'Keine Verbindung zu Home Assistant', note: 'Vollbild-Hinweis, wenn die Verbindung mehrere Minuten fehlt (vorher nur „keine Verbindung“ in der Kopfzeile)',
     time: '14:37', date: 'Di 24.11.', offline: { since: '14:32', last: '14:27', wifi: true, rssi: -67, ip: '192.168.178.57' } },
 ];
@@ -305,9 +311,13 @@ function drawAuto(s, y0) {
 }
 
 // ---------- PV (52 px inkl. Trennlinie) ----------
+const BAT_LEVELS = [[15, 'battery-outline'], [37, 'battery-20'], [59, 'battery-50'], [82, 'battery-80'], [100, 'battery']];
+const batIcon = soc => BAT_LEVELS.find(([max]) => soc <= max)[1];
 function drawPV(s, y0) {
   const p = s.pv, night = p.rest < 0.05;
-  let h = hline(y0) + rail(y0, 'solar-power-variant');
+  // Hausbatterie: stehendes Symbol unter dem PV-Icon, 5 Stufen über den nutzbaren Bereich 11–100 %
+  let h = hline(y0) + rail(y0 - 1, 'solar-power-variant');
+  if (p.bat != null) h += rail(y0 + 21, batIcon(p.bat));
   const [num, unit] = p.now < 1 ? [String(Math.round(p.now * 1000)), 'W'] : [fmt(p.now), 'kW'];
   h += tx(X0, y0 + 31, `${num}<span style="font-size:16px; margin-left:4px">${unit}</span>`, { size: 28, bold: true, align: 'BaseL' });
   h += tx(160, y0 + 6, `heute ${fmt(p.today)} kWh erzeugt`, { size: 11 });
