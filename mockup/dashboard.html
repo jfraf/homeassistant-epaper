@@ -93,10 +93,9 @@
       PV: <code>sensor.lilygo_venus_marstek_battery_state_of_charge</code> (Hausbatterie), <code>sensor.solaredge_ac_power</code>, <code>sensor.solaredge_pv_dc_ertrag_heute</code>, Forecast.Solar (2 Dachflächen, summiert)<br>
       Hausbatterie (Symbol unter dem PV-Icon, nutzbarer Bereich 11–100 %):
       <i class="mdi mdi-battery-outline"></i> 11–15 % ·
-      <i class="mdi mdi-battery-20"></i> 16–37 % ·
-      <i class="mdi mdi-battery-50"></i> 38–59 % ·
-      <i class="mdi mdi-battery-80"></i> 60–82 % ·
-      <i class="mdi mdi-battery"></i> 83–100 %<br>
+      <i class="mdi mdi-battery-low"></i> 16–43 % ·
+      <i class="mdi mdi-battery-medium"></i> 44–72 % ·
+      <i class="mdi mdi-battery-high"></i> 73–100 %<br>
       Waschmaschine (nur wenn <code>…_connected</code> an): Zustand, Programm, Fortschritt, Restlaufzeit<br>
       Termine: alle Kalender aus Home Assistant über den Template-Sensor <code>sensor.haus_display_termine</code> (siehe <code>homeassistant/haus_display_termine.yaml</code>)
     </div>
@@ -311,11 +310,11 @@ function drawAuto(s, y0) {
 }
 
 // ---------- PV (52 px inkl. Trennlinie) ----------
-const BAT_LEVELS = [[15, 'battery-outline'], [37, 'battery-20'], [59, 'battery-50'], [82, 'battery-80'], [100, 'battery']];
+const BAT_LEVELS = [[15, 'battery-outline'], [43, 'battery-low'], [72, 'battery-medium'], [100, 'battery-high']];
 const batIcon = soc => BAT_LEVELS.find(([max]) => soc <= max)[1];
 function drawPV(s, y0) {
   const p = s.pv, night = p.rest < 0.05;
-  // Hausbatterie: stehendes Symbol unter dem PV-Icon, 5 Stufen über den nutzbaren Bereich 11–100 %
+  // Hausbatterie: stehendes Symbol unter dem PV-Icon, 4 Stufen (0 bis 3 Balken) über den nutzbaren Bereich 11–100 %
   let h = hline(y0) + rail(y0, 'solar-power-variant');
   if (p.bat != null) h += rail(y0 + 26, batIcon(p.bat));
   const [num, unit] = p.now < 1 ? [String(Math.round(p.now * 1000)), 'W'] : [fmt(p.now), 'kW'];

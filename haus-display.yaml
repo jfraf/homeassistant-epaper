@@ -429,9 +429,9 @@ display:
       // ======================= PV (52 px) =======================
       it.horizontal_line(4, y, W - 8);
       rail(y, "\U000F1A73");  // solar-power-variant
-      // Hausbatterie: stehendes Symbol in 5 Stufen; Abstand zur unteren Linie wie beim PV-Icon zur oberen
+      // Hausbatterie: stehendes Symbol mit 0 bis 3 Balken; Abstand zur unteren Linie wie beim PV-Icon zur oberen
       if (valid(id(bat_soc))) {
-        static const char *const BAT[] = {"\U000F008E", "\U000F007B", "\U000F007E", "\U000F0081", "\U000F0079"};
+        static const char *const BAT[] = {"\U000F008E", "\U000F12A1", "\U000F12A2", "\U000F12A3"};
         rail(y + 26, BAT[hd::bat_level(id(bat_soc).state)]);
       }
       {
@@ -660,10 +660,9 @@ font:
       - "\U000F06A5" # power-plug
       - "\U000F1A73" # solar-power-variant
       - "\U000F008E" # battery-outline
-      - "\U000F007B" # battery-20
-      - "\U000F007E" # battery-50
-      - "\U000F0081" # battery-80
-      - "\U000F0079" # battery
+      - "\U000F12A1" # battery-low
+      - "\U000F12A2" # battery-medium
+      - "\U000F12A3" # battery-high
       - "\U000F0E18" # calendar-month-outline
   - file: *mdi
     id: f_icon_c
