@@ -223,7 +223,7 @@ display:
       // ======================= Haus: Garage, Auto offen, Fenster & Türen, Waschmaschine =======================
       int y = 32;
       rail(28, "\U000F06A1");  // home-outline
-      const std::string wm_op = hd::last_segment(txt(id(wm_state)));
+      const std::string wm_op = hd::wm_op(txt(id(wm_state)), txt(id(wm_program)), txt(id(wm_remaining)));
       const bool wm = id(wm_connected).has_state() && id(wm_connected).state && !hd::ha_missing(txt(id(wm_state)));
       const int wm_h = wm ? 43 : 0;
 
@@ -593,7 +593,8 @@ script:
           };
           long wm_min = -1;
           auto now = id(ha_time).now();
-          if (id(wm_state).has_state() && hd::last_segment(id(wm_state).state) == "Run" && now.is_valid()) {
+          auto st = [](text_sensor::TextSensor *s) { return s->has_state() ? s->state : std::string(); };
+          if (hd::wm_op(st(id(wm_state)), st(id(wm_program)), st(id(wm_remaining))) == "Run" && now.is_valid()) {
             const int64_t end = hd::parse_iso_utc(id(wm_remaining).has_state() ? id(wm_remaining).state : std::string());
             if (end > 0) wm_min = (long) std::max<int64_t>(0, (end - (int64_t) now.timestamp) / 60) / 5;
           }

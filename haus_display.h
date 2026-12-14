@@ -101,6 +101,16 @@ inline CalEvent parse_event(const std::string &line) {
   return e;
 }
 
+// Betriebszustand der Waschmaschine ("Run", "DelayedStart", ...). Home Connect liefert den Wechsel weg von
+// "Ready" nicht immer; dann verrät das aktive Programm, dass die Maschine läuft (Restlaufzeit vorhanden)
+// oder auf die Startvorwahl wartet (im Leerlauf ist das aktive Programm "unknown").
+inline std::string wm_op(const std::string &state, const std::string &program, const std::string &remaining) {
+  std::string op = last_segment(state);
+  if ((op == "Ready" || op == "Inactive") && !program.empty() && program != "unavailable" && program != "unknown")
+    op = parse_iso_utc(remaining) > 0 ? "Run" : "DelayedStart";
+  return op;
+}
+
 // Hausbatterie (nutzbar 11–100 %) -> Stufe 0..3 (Anzahl Balken im Batteriesymbol)
 inline int bat_level(float soc) { return soc <= 15 ? 0 : soc <= 43 ? 1 : soc <= 72 ? 2 : 3; }
 
