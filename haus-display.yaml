@@ -389,8 +389,9 @@ display:
       // ======================= Auto (52 px) =======================
       it.horizontal_line(4, y, W - 8);
       rail(y - 1, "\U000F07AB");   // car-side
-      // Stecker (Stifte nach oben) darunter, nur wenn das Auto angesteckt ist
-      if (id(car_plug).has_state() && id(car_plug).state) rail(y + 21, "\U000F06A5");
+      // Stecker (Stifte nach oben) darunter, nur wenn der Enyaq oder die Wallbox ein angestecktes Auto meldet
+      if ((id(car_plug).has_state() && id(car_plug).state) || (id(wb_plug).has_state() && id(wb_plug).state))
+        rail(y + 21, "\U000F06A5");
       {
         if (valid(id(car_soc))) {
           char b[8]; snprintf(b, sizeof(b), "%.0f", id(car_soc).state);
@@ -613,7 +614,7 @@ script:
           for (binary_sensor::BinarySensor *s : std::initializer_list<binary_sensor::BinarySensor *>{
                    id(c_haustuer), id(c_wohnzimmer), id(c_kueche), id(c_wc), id(c_bad_og), id(c_spielzimmer),
                    id(c_korbinian), id(c_tobias), id(c_velux), id(c_mitte), id(c_bad_dg), id(car_doors),
-                   id(car_windows), id(car_trunk), id(car_hood), id(car_locked), id(car_plug), id(wm_connected)})
+                   id(car_windows), id(car_trunk), id(car_hood), id(car_locked), id(car_plug), id(wb_plug), id(wm_connected)})
             f += s->has_state() ? (s->state ? '1' : '0') : '?';
           for (text_sensor::TextSensor *s : std::initializer_list<text_sensor::TextSensor *>{
                    id(s_balkontuer), id(garage), id(car_charge_state), id(wb_mode), id(wm_state), id(wm_program)}) {
@@ -783,6 +784,8 @@ binary_sensor:
   # Achtung: Geräteklasse "lock" – an = entriegelt, aus = verriegelt
   - {platform: homeassistant, id: car_locked, entity_id: binary_sensor.skoda_enyaq_fahrzeug_verriegelt, internal: true, trigger_on_initial_state: true, on_state: {then: [script.execute: refresh]}}
   - {platform: homeassistant, id: car_plug,    entity_id: binary_sensor.skoda_enyaq_ladekabel, internal: true, trigger_on_initial_state: true, on_state: {then: [script.execute: refresh]}}
+  # aus homeassistant/openwb_stecker.yaml; fehlt die Entität, zählt nur das Ladekabel des Enyaq
+  - {platform: homeassistant, id: wb_plug,     entity_id: binary_sensor.openwb_fahrzeug_angesteckt, internal: true, trigger_on_initial_state: true, on_state: {then: [script.execute: refresh]}}
 
   # Waschmaschine
   - {platform: homeassistant, id: wm_connected, entity_id: binary_sensor.siemens_wm14ur5em2_68a40e98d48e_connected, internal: true, trigger_on_initial_state: true, on_state: {then: [script.execute: refresh]}}

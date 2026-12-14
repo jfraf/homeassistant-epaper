@@ -1,0 +1,14 @@
+# Meldet, ob an der openWB (Ladepunkt 1) ein Auto angesteckt ist, egal welches.
+# Ergebnis: binary_sensor.openwb_fahrzeug_angesteckt (an = angesteckt)
+# Einbau: Datei unverändert in den Ordner "packages" der Home-Assistant-Konfiguration legen,
+# Konfiguration prüfen, Home Assistant neu starten.
+# Das Topic ist das der openWB-Software 1.9 (dieselbe, die auch openWB/set/ChargeMode versteht).
+
+mqtt:
+  binary_sensor:
+    - name: OpenWB Fahrzeug angesteckt
+      unique_id: openwb_lp1_plug
+      state_topic: openWB/lp/1/boolPlugStat
+      payload_on: "1"
+      payload_off: "0"
+      device_class: plug
